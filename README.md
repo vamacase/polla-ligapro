@@ -136,6 +136,16 @@ que rechaza actualizaciones, incluso directas, sobre `predicciones`.
 La regla incluye todos los pronósticos existentes: conserva sus marcadores,
 pero ya no permite editarlos. No requiere recargar ni borrar datos.
 
+Aplica `migrations/007_desempates.sql` antes de desplegar la vista **Desempate**.
+Para cargar la Polla 8 en producción, ejecuta `scripts/cargar_desempate_polla_8.sql`
+una sola vez en el editor SQL. Solo los convocados ven la sección y pueden guardar
+marcadores. Los pronósticos son definitivos desde el guardado y se revelan al
+cierre común. El desempate conserva su propio puntaje y no altera las fechas
+ni el ranking regular. La tarea `resultados` consulta los eventos de desempate
+por su ID de SofaScore, aunque sean de otra liga. Para actualizar solo el desempate:
+`python sync/sync_polla.py resultados-desempate --prod`. Si los puntos vuelven a
+igualarse, la sección muestra que el empate continúa.
+
 La comprobación local sin servicios externos es `python -m pytest -q`.
 En desarrollo, verifica además login, refresco, rechazo de cookie manipulada,
 bloqueo al quinto fallo, cambio de PIN y ausencia de credenciales en el panel.

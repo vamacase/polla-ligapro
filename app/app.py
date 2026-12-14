@@ -26,6 +26,8 @@ from services.auth import (  # noqa: E402
     autenticar_jugador, cambiar_pin, jugador_de_sesion, sign_session, validar_pin,
 )
 from services.predictions import save_prediction  # noqa: E402
+from services.desempate import cargar_desempates  # noqa: E402
+from core.desempate_view import mostrar_desempates  # noqa: E402
 from services.notification_payloads import build_reveal_matches, enqueue_all_predicted, enqueue_confirmation  # noqa: E402
 from streamlit_cookies_controller import CookieController  # noqa: E402
 
@@ -1235,6 +1237,13 @@ def app_autenticada():
         "Mis jugadas": (":material/edit_note:", vista_mis_predicciones),
         "Perfil": (":material/person:", vista_perfil),
     }
+    jugador_id = st.session_state["jugador_id"]
+    desempates = cargar_desempates(db(), jugador_id)
+    if desempates:
+        vistas["Desempate"] = (
+            ":material/sports_soccer:",
+            lambda: mostrar_desempates(db(), desempates, jugador_id),
+        )
     if es_admin:
         vistas["Admin"] = (":material/admin_panel_settings:", vista_admin)
     if st.session_state.get("nav") not in vistas:

@@ -4,6 +4,7 @@ SYNC POLLA — corre en tu PC (necesita Playwright para pasar Cloudflare de Sofa
 Uso:
     python sync_polla.py fixture [ronda] [--prod]   # sube próximos partidos (predecibles)
     python sync_polla.py resultados [--prod]        # actualiza marcadores reales + cierra partidos
+    python sync_polla.py resultados-desempate [--prod] # actualiza solo los marcadores del desempate
     python sync_polla.py resultados-si-en-ventana [--prod]  # como arriba, pero solo si hay
                                                       # un partido en curso (uso: tarea cada 15-20 min)
     python sync_polla.py programar-disparos [--prod] # crea disparos puntuales (Task Scheduler)
@@ -44,6 +45,7 @@ print(f"[ambiente: {'PRODUCCIÓN' if ES_PROD else 'desarrollo'} — {ARCHIVO_ENV
 from sofascore import SofaScore, TOURN, SEASONS  # noqa: E402
 from db import get_client  # noqa: E402
 from services.predictions import refresh_round_deadlines  # noqa: E402
+from services.desempate import sincronizar_desempates  # noqa: E402
 from email_notif import send_html  # noqa: E402
 from services.notification_worker import process_notifications  # noqa: E402
 from services.notification_payloads import (  # noqa: E402
@@ -924,6 +926,9 @@ if __name__ == "__main__":
         notificar_fechas_bloqueadas()
         notificar_fechas_terminadas()
         limpiar_disparos_completados()
+        sincronizar_desempates(get_client(), SofaScore)
+    elif modo == "resultados-desempate":
+        sincronizar_desempates(get_client(), SofaScore)
     elif modo == "resultados-si-en-ventana":
         # Para la tarea de alta frecuencia (cada 15-20 min): solo abre
         # Playwright/SofaScore si hay un partido que ya arrancó y podría
